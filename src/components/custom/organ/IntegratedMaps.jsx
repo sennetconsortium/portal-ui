@@ -76,7 +76,7 @@ function IntegratedMaps({id, title, organ, setShowIntegratedMapsSide = null}) {
                 mouseDict[r.tissue.uberoncode] = mouseDict[r.tissue.uberoncode] || []
                 mouseDict[r.tissue.uberoncode].push(r)
             }
-            console.log(mouseDict)
+            log.debug(mouseDict)
             if (!organ) {
                 // For the main integrated maps page display information for all organs
                 // an array of arrays
