@@ -2,10 +2,10 @@ import {useRouter} from 'next/router'
 import {getCookie} from 'cookies-next'
 import 'bootstrap/dist/css/bootstrap.css'
 import '@elastic/react-search-ui-views/lib/styles/styles.css'
-import '../public/css/main.css'
+import '@/public/css/main.css'
 import log from 'xac-loglevel'
 import ErrorBoundary from '@/components/custom/error/ErrorBoundary'
-import React, {useEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 import {getLogLevel} from '@/config/config'
 import useGoogleTagManager from '@/hooks/useGoogleTagManager'
 import addons from "@/components/custom/js/addons/addons"
@@ -56,7 +56,7 @@ function MyApp({Component, pageProps}) {
                     entities: cacheData.entities
                 })
             } catch (error) {
-                console.error(error)
+                log.error(error)
             }
         }
 

@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import React, {useContext, useEffect, useEffectEvent, useRef, useState} from 'react'
+import {useContext, useEffect, useEffectEvent, useRef, useState} from 'react'
 import PropTypes from 'prop-types'
 import AppContext from "@/context/AppContext";
 import LinearProgress from '@mui/material/LinearProgress';
@@ -12,11 +12,6 @@ import {
     getStatusColor,
     THEME
 } from "@/components/custom/js/functions";
-
-const DataTable = dynamic(() => import('react-data-table-component'), {
-  ssr: false,
-});
-
 import Alert from "react-bootstrap/Alert"
 import Button from "react-bootstrap/Button"
 import Container from "react-bootstrap/Container"
@@ -38,6 +33,10 @@ import "driver.js/dist/driver.css";
 import {SWAL_DEL_CONFIG } from "@/config/constants";
 import JobDashboardTutorialSteps from "@/components/custom/layout/JobDashboardTutorialSteps";
 import Spinner, {SpinnerEl} from "@/components/custom/Spinner";
+
+const DataTable = dynamic(() => import('react-data-table-component'), {
+  ssr: false,
+});
 
 const AppFooter = dynamic(() => import("@/components/custom/layout/AppFooter"))
 const AppNavbar = dynamic(() => import("@/components/custom/layout/AppNavbar"))
@@ -667,7 +666,7 @@ function ViewJobs({isAdmin = false}) {
 
     const updateTutorial = useEffectEvent(() => {
         if (steps.length > 0) {
-            console.log('steps', steps)
+            log.debug('steps', steps)
             setDriverObj(
                 driver({
                     popoverClass: 'driverjs-theme',

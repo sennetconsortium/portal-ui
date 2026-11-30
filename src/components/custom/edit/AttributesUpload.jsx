@@ -1,18 +1,17 @@
 import dynamic from "next/dynamic";
-import React, {useEffect, useState, useRef} from 'react'
+import {useEffect, useState, useRef} from 'react'
 import PropTypes from 'prop-types'
-import {Button} from 'react-bootstrap';
-import {InputGroup} from 'react-bootstrap';
+import {Button, InputGroup} from 'react-bootstrap';
 import {getDocsRootURL, getIngestEndPoint} from "@/config/config";
 import log from 'xac-loglevel'
+import $ from 'jquery';
+import { getAuthHeader } from "@/lib/services";
+import SenNetPopover, {SenPopoverOptions} from "@/components/SenNetPopover";
+import {eq, urlify} from "@/components/custom/js/functions";
 
 const DataTable = dynamic(() => import('react-data-table-component'), {
   ssr: false,
 });
-import $ from 'jquery';
-import { getAuthHeader } from "@/lib/services";
-import SenNetPopover, {SenPopoverOptions} from "../../SenNetPopover";
-import {eq, urlify} from "../js/functions";
 
 const handleErrorRow = (row) => {
     let err = row.error || row.message
@@ -54,7 +53,7 @@ export const tableColumns = (d = ['`', '"', "'"]) => [
             }
             let err = handleErrorRow(row)
             err = formatError(err)
-            return <div className="error-details" data-tag="allowRowEvents"><span dangerouslySetInnerHTML={{__html: urlify(err)}} /></div> 
+            return <div className="error-details" data-tag="allowRowEvents"><span dangerouslySetInnerHTML={{__html: urlify(err)}} /></div>
         }
     }
 ]
@@ -100,7 +99,7 @@ export const getErrorList = (details) => {
         log.debug('Metadata errors', data)
 
     } catch (e) {
-        console.error(e)
+        log.error(e)
     }
     return {data, columns: tableColumns()};
 }
@@ -198,7 +197,7 @@ function AttributesUpload({ setAttribute, attribute = 'metadata', ingestEndpoint
             }
             setIsValidating(false)
         } catch(e) {
-            console.error(e)
+            log.error(e)
         }
     }
 
@@ -216,7 +215,7 @@ function AttributesUpload({ setAttribute, attribute = 'metadata', ingestEndpoint
             a.remove()
             window.URL.revokeObjectURL(url)
         } catch (e) {
-            console.error(e)
+            log.error(e)
         }
     }
 
