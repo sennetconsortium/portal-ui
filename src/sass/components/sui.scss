@@ -107,6 +107,12 @@
   }
 }
 
+.sui-layout-body__inner,
+.sui-layout-main,
+.sui-layout-main-body {
+  min-width: 0;
+}
+
 .sui-layout-main-header {
   z-index: 2;
 }
