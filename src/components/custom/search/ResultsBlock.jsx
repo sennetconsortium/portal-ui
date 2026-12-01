@@ -116,6 +116,7 @@ function ResultsBlock({getTableColumns, onCheckboxChange, disableRowClick, table
                         paginationTotalRows={paginationTotalRows}
                         progressPending={isSearching}
                         progressComponent={<Spinner />}
+                        responsive={true}
                         selectableRowSelected={rowSelectCriteria}
                         selectableRows={_selectableRows}
                         onSelectedRowsChange={handleRowSelected}
