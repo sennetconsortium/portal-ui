@@ -1,4 +1,4 @@
-import { getRootURL } from '@/config/config'
+import {getRootURL} from '@/config/config'
 
 const DEFAULT_CONFIG = {
     baseUrl: getRootURL().replace(/\/+$/, ''),
@@ -9,7 +9,7 @@ export function getCanonicalUrl(entity) {
     if (!entity) {
         return undefined
     }
-    const { baseUrl } = DEFAULT_CONFIG
+    const {baseUrl} = DEFAULT_CONFIG
     if (entity.uuid && entity.entity_type) {
         return `${baseUrl}/${entity.entity_type.toLowerCase()}?uuid=${entity.uuid}`
     }
@@ -21,12 +21,13 @@ export function getJsonLDMetaData(dataset, citation) {
         return undefined
     }
 
-    const { baseUrl, consortiumName } = DEFAULT_CONFIG
+    const {baseUrl, consortiumName} = DEFAULT_CONFIG
 
     const meta = {
         '@context': 'https://schema.org/',
         '@type': 'Dataset',
         '@id': `${baseUrl}/dataset?uuid=${dataset.uuid}`,
+        'mainEntityOfPage': `${baseUrl}/dataset?uuid=${dataset.uuid}`,
         funder: {
             '@type': 'Organization',
             name: 'NIH Common Fund',
@@ -43,6 +44,7 @@ export function getJsonLDMetaData(dataset, citation) {
     }
 
     if (dataset.title) {
+        console.log(dataset.title)
         meta.name = dataset.title
         // Default setting the description to the title, update it if dataset has an actual description/doi abstract
         meta.description = dataset.title
@@ -54,10 +56,18 @@ export function getJsonLDMetaData(dataset, citation) {
         meta.url = `${baseUrl}/dataset?uuid=${dataset.uuid}`
     }
     if (dataset.sennet_id) {
-        meta.identifier.push(dataset.sennet_id)
+        meta.identifier.push({
+            '@type': 'PropertyValue',
+            propertyID: 'SenNet',
+            value: dataset.sennet_id
+        })
     }
     if (dataset.doi_url) {
-        meta.identifier.push(dataset.doi_url)
+        meta.identifier.push({
+            '@type': 'PropertyValue',
+            propertyID: 'DOI',
+            value: dataset.doi_url
+        })
         meta.sameAs = dataset.doi_url
     }
     if (!meta.identifier.length) {
@@ -78,7 +88,7 @@ export function getJsonLDMetaData(dataset, citation) {
         creators.push(toPersonCreator(person))
     }
     if (dataset.group_name) {
-        creators.push({ '@type': 'Organization', name: dataset.group_name })
+        creators.push({'@type': 'Organization', name: dataset.group_name})
     }
     if (creators.length) {
         meta.creator = creators
@@ -108,7 +118,7 @@ export function getJsonLDMetaData(dataset, citation) {
     // dataset_type_hierarchy keywords
     if (dataset.dataset_type_hierarchy && dataset.dataset_type_hierarchy.length) {
         for (const hierarchy of dataset.dataset_type_hierarchy) {
-            const { analyte, dataset_type, modality } = hierarchy
+            const {analyte, dataset_type, modality} = hierarchy
             if (analyte) {
                 keywords.add(analyte)
             }
@@ -127,6 +137,14 @@ export function getJsonLDMetaData(dataset, citation) {
     // measurementTechnique - dataset type
     if (dataset.dataset_type) {
         meta.measurementTechnique = dataset.dataset_type
+    }
+
+    // add immediate ancestors
+    const ancestors = toPart(dataset.immediate_ancestors)
+    if (ancestors.length === 1) {
+        meta.isPartOf = ancestors[0]
+    } else if (ancestors.length > 1) {
+        meta.isPartOf = ancestors
     }
 
     return meta
@@ -158,7 +176,14 @@ function toPersonCreator(person) {
         creator.sameAs = `https://orcid.org/${person.orcid}`
     }
     if (person.affiliation) {
-        creator.affiliation = { '@type': 'Organization', name: person.affiliation }
+        creator.affiliation = {'@type': 'Organization', name: person.affiliation}
     }
     return creator
+}
+
+function toPart(lineage = []) {
+    return lineage
+        .map(entity => getCanonicalUrl(entity))
+        .filter(Boolean)
+        .map(url => ({'@id': url}))
 }
