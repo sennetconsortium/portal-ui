@@ -268,6 +268,7 @@ function ViewDataset({initialData, initialCitationData, initialError}) {
             ? getJsonLDMetaData(data, citationData)
             : undefined
 
+    log.info(JSON.stringify(getJsonLDMetaData(data, citationData), null, 2))
     if (isPreview(data, error)) {
         return getPreviewView(data)
     } else {
