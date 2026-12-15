@@ -1,5 +1,5 @@
 import PropTypes from "prop-types"
-import React, {useEffect, useState, useMemo} from 'react'
+import {useEffect, useState, useMemo} from 'react'
 
 import {Button, Form, InputGroup, Col} from 'react-bootstrap'
 
@@ -23,12 +23,20 @@ FilterComponent.propTypes = {
   onKeydown: PropTypes.func
 }
 
-function useDataTableSearch({data, onKeydown, fieldsToSearch = [], className = ''}) {
+function useDataTableSearch({data, onKeydown, initialFilterProps = {}, fieldsToSearch = [], className = ''}) {
+    
+
+    const [filterText, setFilterText] = useState(initialFilterProps?.value || '');
+    const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
+
     useEffect(() => {
+        if (initialFilterProps.queryKey) {
+          const params = new URLSearchParams(window.location.search)  
+          setFilterText(params.get(initialFilterProps.queryKey) || '')
+        }
+        
     }, [])
 
-    const [filterText, setFilterText] = useState('');
-    const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
     const filteredItems = () => {
         let results = []
         if (!data || !Array.isArray(data)) return []

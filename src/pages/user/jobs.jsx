@@ -86,7 +86,7 @@ function ViewJobs({isAdmin = false}) {
     }
 
     const {filteredItems, setFilterText, searchBarComponent} = useDataTableSearch(
-        {data, fieldsToSearch: ['job_id', 'description', 'status'], className: 'has-extraPadding', onKeydown})
+        {data, initialFilterProps: {queryKey: 'q'}, fieldsToSearch: ['job_id', 'description', 'status'], className: 'has-extraPadding', onKeydown})
 
     const successIcon = () => <TaskAltIcon color={'success'}/>
 
