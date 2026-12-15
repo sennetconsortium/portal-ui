@@ -652,9 +652,10 @@ function ViewJobs({isAdmin = false}) {
     })
 
     useEffect(() => {
+        if (!router.isReady) return;
         updateRowColoring(localStorage.getItem(rowSettingKey))
         updateSocket()
-    }, [])
+    }, [router.isReady, router.query])
 
     const updateSteps = useEffectEvent(() => {
         setSteps(JobDashboardTutorialSteps({ getVariant, data: filteredItems }))
