@@ -50,7 +50,8 @@ export function getJsonLDMetaData(dataset, citation) {
         meta.description = dataset.title
     }
     if (dataset.description) {
-        meta.description = dataset.description
+        // Check if description is less than 50 character, prepend title to meet requirement
+        meta.description =  dataset.description.length >= 50 ?  dataset.description : `${dataset.title} : ${ dataset.description}`
     }
     if (dataset.uuid) {
         meta.url = `${baseUrl}/dataset?uuid=${dataset.uuid}`
