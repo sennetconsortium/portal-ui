@@ -550,6 +550,7 @@ export default function EditDataset() {
                                     <EntityFormGroup label='DOI Abstract' type='textarea' controlId='description'
                                                      value={data.description}
                                                      onChange={onChange}
+                                                     otherInputProps={{minlength:50}}
                                                      popoverHelpText={<>An abstract publicly available when
                                                          the <code>Dataset</code> is published. This will be included
                                                          with the DOI information of the
