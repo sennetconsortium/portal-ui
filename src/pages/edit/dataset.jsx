@@ -24,6 +24,7 @@ import $ from 'jquery';
 import DatasetRevertButton, {statusRevertTooltip} from "@/components/custom/edit/dataset/DatasetRevertButton";
 import AttributesUpload, {getResponseList} from "@/components/custom/edit/AttributesUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import ErrorIcon from "@mui/icons-material/Error";
 
 const DataTable = dynamic(() => import('react-data-table-component'), {
     ssr: false,
@@ -584,16 +585,31 @@ export default function EditDataset() {
                                                          identify and look-up Datasets.</>}/>
 
                                     {/*/!*Description*!/*/}
-                                    <EntityFormGroup label='DOI Abstract' type='textarea' controlId='description'
-                                                     value={data.description}
-                                                     onChange={onChange}
-                                                     otherInputProps={{minlength: 50}}
-                                                     popoverWarningText={<>The DOI Abstract must be at least 50
-                                                         characters long.</>}
-                                                     popoverHelpText={<>An abstract publicly available when
-                                                         the <code>Dataset</code> is published. This will be included
-                                                         with the DOI information of the
-                                                         published <code>Dataset</code>.</>}/>
+                                    <Form.Group controlId="description" className="mb-3 form-group">
+                                        <Form.Label>{_t('DOI Abstract')} <span
+                                            className="required">* </span>
+                                            <SenNetPopover className={'description'}
+                                                           text={<>An abstract publicly available when
+                                                               the <code>Dataset</code> is published. This will be
+                                                               included
+                                                               with the DOI information of the
+                                                               published <code>Dataset</code>.</>}>
+                                                <i className="bi bi-question-circle-fill"></i>
+                                            </SenNetPopover>
+
+                                        </Form.Label>
+                                        <div className="position-relative">                                            <Form.Control as='textarea' defaultValue={data.description} required={true}
+                                                          rows={4} minLength={50}
+                                                          className={`${values['description'].length < 50 ? 'has-error' : ''}`}
+                                                          onChange={e => onChange(e, e.target.id, e.target.value)}/>
+                                            {(values['description'].length < 50) &&
+                                                <div className={'error-icon-trigger'}>
+                                                    <SenNetPopover text={<>DOI Abstract requires at least 50 characters.</>} className={`popover-error-description`}>
+                                                        <span><ErrorIcon sx={{color: '#DC3545FF'}}/></span>
+                                                    </SenNetPopover>
+                                                </div>}
+                                        </div>
+                                    </Form.Group>
 
                                     {/*/!*Additional Information*!/*/}
                                     <EntityFormGroup label='Lab Notes' type='textarea'
