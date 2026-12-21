@@ -7,7 +7,7 @@ import Form from 'react-bootstrap/Form';
 import {Layout} from '@elastic/react-search-ui-views'
 import log from 'xac-loglevel'
 import _ from 'lodash';
-import {getAuthJsonHeaders, getAncestryData, getEntityData, updateCreateDataset} from '@/lib/services'
+import {getAncestryData, getAuthJsonHeaders, getEntityData, updateCreateDataset} from '@/lib/services'
 import {
     cleanJson,
     eq,
@@ -24,9 +24,10 @@ import $ from 'jquery';
 import DatasetRevertButton, {statusRevertTooltip} from "@/components/custom/edit/dataset/DatasetRevertButton";
 import AttributesUpload, {getResponseList} from "@/components/custom/edit/AttributesUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import ErrorIcon from "@mui/icons-material/Error";
 
 const DataTable = dynamic(() => import('react-data-table-component'), {
-  ssr: false,
+    ssr: false,
 });
 
 const AncestorIds = dynamic(() => import('@/components/custom/edit/dataset/AncestorIds'))
@@ -43,22 +44,49 @@ const Spinner = dynamic(() => import("@/components/custom/Spinner"))
 
 export default function EditDataset() {
     const {
-        isPreview, getModal, setModalDetails, setSubmissionModal, setCheckAncestorModal,
-        data, setData,
-        error, setError,
-        values, setValues,
-        errorMessage, setErrorMessage,
-        validated, setValidated,
-        userWriteGroups, onChange,
-        editMode, setEditMode, isEditMode,
-        showModal, setShowModal,
+        isPreview,
+        getModal,
+        setModalDetails,
+        setSubmissionModal,
+        setCheckAncestorModal,
+        data,
+        setData,
+        error,
+        setError,
+        values,
+        setValues,
+        errorMessage,
+        setErrorMessage,
+        validated,
+        setValidated,
+        userWriteGroups,
+        onChange,
+        editMode,
+        setEditMode,
+        isEditMode,
+        showModal,
+        setShowModal,
         selectedUserWriteGroupUuid,
-        disableSubmit, setDisableSubmit,
-        entityForm, disabled, setDisabled,
+        disableSubmit,
+        setDisableSubmit,
+        entityForm,
+        disabled,
+        setDisabled,
         getEntityConstraints,
-        buildConstraint, successIcon, errIcon, getCancelBtn,
-        isAdminOrHasValue, getAssignedToGroupNames,setModalProps,
-        contactsTSV, contacts, setContacts, contributors, setContactsAttributes, setContactsAttributesOnFail, handleValidate
+        buildConstraint,
+        successIcon,
+        errIcon,
+        getCancelBtn,
+        isAdminOrHasValue,
+        getAssignedToGroupNames,
+        setModalProps,
+        contactsTSV,
+        contacts,
+        setContacts,
+        contributors,
+        setContactsAttributes,
+        setContactsAttributesOnFail,
+        handleValidate
     } = useContext(EntityContext)
     const {_t, cache, adminGroup, getBusyOverlay, toggleBusyOverlay, getPreviewView} = useContext(AppContext)
     const router = useRouter()
@@ -158,7 +186,10 @@ export default function EditDataset() {
             // set state with the result
             setData(_data)
 
-            getAncestryData(_data.uuid, {endpoints: ['ancestors'], otherEndpoints: ['immediate_ancestors']}, _data.entityType).then(ancestry => {
+            getAncestryData(_data.uuid, {
+                endpoints: ['ancestors'],
+                otherEndpoints: ['immediate_ancestors']
+            }, _data.entityType).then(ancestry => {
                 Object.assign(_data, ancestry)
                 setData(_data)
                 if (ancestry.immediate_ancestors) {
@@ -260,9 +291,11 @@ export default function EditDataset() {
 
     const failCheckText = (section = '"Register location"') => {
         if (eq(section, 'protocol')) {
-            section = <>update either "Case Selection Protocol" for <code>Sources</code> or "Preparation Protocol" for <code>Samples</code></>
+            section = <>update either "Case Selection Protocol" for <code>Sources</code> or "Preparation Protocol"
+                for <code>Samples</code></>
         }
-        return (<>Please click on the failed SenNet IDs from the list and then {section}. Resubmit this Dataset for processing once complete.</>
+        return (<>Please click on the failed SenNet IDs from the list and then {section}. Resubmit this Dataset for
+                processing once complete.</>
         )
     }
 
@@ -303,7 +336,8 @@ export default function EditDataset() {
                 }
             }
             if (!allValid) {
-                results.push(<p key={`rui-check-msg`}><br/>One or more <code>Sample Blocks</code> are missing RUI spatial registration. {failCheckText()}</p>)
+                results.push(<p key={`rui-check-msg`}><br/>One or more <code>Sample Blocks</code> are missing RUI
+                    spatial registration. {failCheckText()}</p>)
             } else {
                 setShowModal(false)
             }
@@ -319,7 +353,8 @@ export default function EditDataset() {
         try {
             setDisableSubmit(true)
             const title = 'DOI URLs'
-            setCheckAncestorModal(<span className={'text-center p-3 spinner-wrapper'}><Spinner text={''}/></span>, title)
+            setCheckAncestorModal(<span className={'text-center p-3 spinner-wrapper'}><Spinner
+                text={''}/></span>, title)
             let i = 0
             let results = []
             let allValid = true
@@ -368,7 +403,7 @@ export default function EditDataset() {
 
     const preProcessingCheck = async () => {
         let doiValid = await checkDoi()
-        let ruiValid= false
+        let ruiValid = false
         if (doiValid) {
             ruiValid = await checkRui()
         }
@@ -469,7 +504,7 @@ export default function EditDataset() {
     }
 
 
-    if (isPreview(error))  {
+    if (isPreview(error)) {
         return getPreviewView(data)
     } else {
 
@@ -489,7 +524,7 @@ export default function EditDataset() {
                         <Layout
                             bodyHeader={
                                 <EntityHeader entity={datasetEntity} data={data}
-                                              values={values} />
+                                              values={values}/>
                             }
                             bodyContent={
                                 <Form noValidate validated={validated} id="dataset-form" ref={entityForm}>
@@ -526,15 +561,17 @@ export default function EditDataset() {
                                                          type={'textarea'}
                                                          controlId='ingest_task' value={data.ingest_task}
                                                          onChange={onChange}
-                                                         popoverHelpText={<>The next task in the data ingest process.</>}/>}
+                                                         popoverHelpText={<>The next task in the data ingest
+                                                             process.</>}/>}
 
                                     {/*Ancestor IDs*/}
                                     {/*editMode is only set when page is ready to load */}
                                     {editMode &&
-                                        <AncestorIds data={data} values={values} ancestors={ancestors} onChange={onChange}
+                                        <AncestorIds data={data} values={values} ancestors={ancestors}
+                                                     onChange={onChange}
                                                      disableDelete={disabled || isEditMode()}
                                                      fetchAncestors={fetchAncestors} deleteAncestor={deleteAncestor}
-                                                     addButtonDisabled={disabled || isEditMode() }/>
+                                                     addButtonDisabled={disabled || isEditMode()}/>
                                     }
 
                                     {/*/!*Lab Name or ID*!/*/}
@@ -542,18 +579,37 @@ export default function EditDataset() {
                                                      placeholder='A non-PHI ID or deidentified name used by the lab when referring to the dataset'
                                                      controlId='lab_dataset_id' value={data.lab_dataset_id}
                                                      onChange={onChange}
-                                                     popoverHelpText={<>An identifier used internally by the lab to identify
+                                                     popoverHelpText={<>An identifier used internally by the lab to
+                                                         identify
                                                          the <code>Dataset</code>. This can be useful for lab members to
                                                          identify and look-up Datasets.</>}/>
 
                                     {/*/!*Description*!/*/}
-                                    <EntityFormGroup label='DOI Abstract' type='textarea' controlId='description'
-                                                     value={data.description}
-                                                     onChange={onChange}
-                                                     popoverHelpText={<>An abstract publicly available when
-                                                         the <code>Dataset</code> is published. This will be included
-                                                         with the DOI information of the
-                                                         published <code>Dataset</code>.</>}/>
+                                    <Form.Group controlId="description" className="mb-3 form-group">
+                                        <Form.Label>{_t('DOI Abstract')} <span
+                                            className="required">* </span>
+                                            <SenNetPopover className={'description'}
+                                                           text={<>An abstract publicly available when
+                                                               the <code>Dataset</code> is published. This will be
+                                                               included
+                                                               with the DOI information of the
+                                                               published <code>Dataset</code>.</>}>
+                                                <i className="bi bi-question-circle-fill"></i>
+                                            </SenNetPopover>
+
+                                        </Form.Label>
+                                        <div className="position-relative">                                            <Form.Control as='textarea' defaultValue={data.description} required={true}
+                                                          rows={4} minLength={50}
+                                                          className={`${values['description'].length < 50 ? 'has-error' : ''}`}
+                                                          onChange={e => onChange(e, e.target.id, e.target.value)}/>
+                                            {(values['description'].length < 50) &&
+                                                <div className={'error-icon-trigger'}>
+                                                    <SenNetPopover text={<>DOI Abstract requires at least 50 characters.</>} className={`popover-error-description`}>
+                                                        <span><ErrorIcon sx={{color: '#DC3545FF'}}/></span>
+                                                    </SenNetPopover>
+                                                </div>}
+                                        </div>
+                                    </Form.Group>
 
                                     {/*/!*Additional Information*!/*/}
                                     <EntityFormGroup label='Lab Notes' type='textarea'
@@ -610,14 +666,18 @@ export default function EditDataset() {
                                             values={values} data={data} onChange={onChange}/>
                                     }
 
-                                    {adminGroup && <AttributesUpload ingestEndpoint={contactsTSV.uploadEndpoint} showAllInTable={true}
-                                                      setAttribute={setContactsAttributes}
-                                                      setAttributesOnFail={setContactsAttributesOnFail}
-                                                      entity={datasetEntity} excludeColumns={contactsTSV.excludeColumns}
-                                                      attribute={'Contributors'} title={<h6>Contributors</h6>}
-                                                      customFileInfo={<span><a
-                                                          className='btn btn-outline-primary  fs-8' download
-                                                          href={'https://raw.githubusercontent.com/hubmapconsortium/dataset-metadata-spreadsheet/main/contributors/latest/contributors.tsv'}> <FileDownloadIcon/>EXAMPLE.TSV</a></span>}/>}
+                                    {adminGroup && <AttributesUpload ingestEndpoint={contactsTSV.uploadEndpoint}
+                                                                     showAllInTable={true}
+                                                                     setAttribute={setContactsAttributes}
+                                                                     setAttributesOnFail={setContactsAttributesOnFail}
+                                                                     entity={datasetEntity}
+                                                                     excludeColumns={contactsTSV.excludeColumns}
+                                                                     attribute={'Contributors'}
+                                                                     title={<h6>Contributors</h6>}
+                                                                     customFileInfo={<span><a
+                                                                         className='btn btn-outline-primary  fs-8'
+                                                                         download
+                                                                         href={'https://raw.githubusercontent.com/hubmapconsortium/dataset-metadata-spreadsheet/main/contributors/latest/contributors.tsv'}> <FileDownloadIcon/>EXAMPLE.TSV</a></span>}/>}
 
                                     {/*This table is just for showing data.creators list in edit mode. Regular table from AttributesUpload will show if user uploads new file*/}
                                     {isEditMode() && !contributors.description && data.contributors &&
@@ -670,14 +730,16 @@ export default function EditDataset() {
 
                                         {!['Processing', 'Published'].contains(data['status']) && isPrimary.current && adminGroup && isEditMode() &&
                                             <SenNetPopover
-                                                text={<>Validate this <code>Dataset</code> via the Ingest Pipeline.</>} className={'initiate-dataset-validation'}>
+                                                text={<>Validate this <code>Dataset</code> via the Ingest Pipeline.</>}
+                                                className={'initiate-dataset-validation'}>
                                                 <DatasetSubmissionButton
                                                     btnLabel={"Validate"}
                                                     actionBtnClassName={"js-btn--validate"}
                                                     modalTitle={'Validation'}
-                                                    modalBody={<div><p>Click "Validate" to test the readiness for submission of this <code>Dataset</code> via the Ingest Pipeline.
+                                                    modalBody={<div><p>Click "Validate" to test the readiness for
+                                                        submission of this <code>Dataset</code> via the Ingest Pipeline.
 
-                                                        </p>
+                                                    </p>
                                                     </div>}
                                                     onClick={_handleValidate} disableSubmit={disableSubmit}/>
                                             </SenNetPopover>
