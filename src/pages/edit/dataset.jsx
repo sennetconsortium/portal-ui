@@ -586,8 +586,8 @@ export default function EditDataset() {
 
                                     {/*/!*Description*!/*/}
                                     <Form.Group controlId="description" className="mb-3 form-group">
-                                        <Form.Label>{_t('DOI Abstract')} <span
-                                            className="required">* </span>
+                                        <Form.Label>{_t('DOI Abstract')}
+                                            {isPrimary.current ? <span className="required">* </span> : <span> </span>}
                                             <SenNetPopover className={'description'}
                                                            text={<>An abstract publicly available when
                                                                the <code>Dataset</code> is published. This will be
@@ -598,13 +598,16 @@ export default function EditDataset() {
                                             </SenNetPopover>
 
                                         </Form.Label>
-                                        <div className="position-relative">                                            <Form.Control as='textarea' defaultValue={data.description} required={true}
-                                                          rows={4} minLength={50}
-                                                          className={`${values['description'].length < 50 ? 'has-error' : ''}`}
+                                        <div className="position-relative">
+                                            <Form.Control as='textarea' defaultValue={data.description} required={isPrimary.current}
+                                                          rows={4} minLength={isPrimary.current ? 50 : 0}
+                                                          className={`${isPrimary.current && values?.['description']?.length < 50 ? 'has-error' : ''}`}
                                                           onChange={e => onChange(e, e.target.id, e.target.value)}/>
-                                            {(values['description'].length < 50) &&
+                                            {(isPrimary.current && values?.['description']?.length < 50) &&
                                                 <div className={'error-icon-trigger'}>
-                                                    <SenNetPopover text={<>DOI Abstract requires at least 50 characters.</>} className={`popover-error-description`}>
+                                                    <SenNetPopover
+                                                        text={<>DOI Abstract requires at least 50 characters.</>}
+                                                        className={`popover-error-description`}>
                                                         <span><ErrorIcon sx={{color: '#DC3545FF'}}/></span>
                                                     </SenNetPopover>
                                                 </div>}
